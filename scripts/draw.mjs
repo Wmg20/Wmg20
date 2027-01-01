@@ -10,11 +10,17 @@ const ART = JSON.parse(readFileSync(new URL("art.json", import.meta.url), "utf8"
 
 // Where each group stands, its name, and what is in it.
 const STACK = [
-  [20, 40, "Mobile", "React Native", "Expo"],
-  [500, 40, "Server", "Node.js", "NestJS", "Convex"],
+  [20, 40, "Mobile", "React Native", "Turbo Modules", "Expo"],
+  [496, 40, "Native", "Swift", "Kotlin", "Objective-C++"],
   [20, 70, "Web", "React", "Next.js", "Tailwind CSS", "Material UI"],
-  [500, 70, "Language", "TypeScript", "JavaScript"],
-  [20, 100, "Tools", "Claude Code plugins", "Turborepo", "GitHub Actions"],
+  [496, 70, "Language", "TypeScript", "JavaScript"],
+  [20, 100, "Tools", "Firebase", "Jest", "Xcode", "Android Studio"],
+  [496, 100, "State", "Redux", "Redux-Saga"],
+];
+// When, as what, where, and what was made there.
+const WORK = [
+  ["Jun 2024 - now", "UI Engineer 2", "Busy Infotech, IndiaMART Group", "Busy Mobile, a React Native app with 100K+ downloads, and a React web app"],
+  ["Jan 2023 - Apr 2024", "Frontend Developer", "Capcons Inc.", "Online shop and dashboards, with React and Next.js"],
 ];
 const PROJECTS = {
   "groot-kit": ["Groot Kit", "A design system, a UI kit and a guide", "for building Claude Code plugins", "TypeScript"],
@@ -73,7 +79,7 @@ const pictures = {
     return sheet(c, 840, 168, "~/ved-prakash", [
       text(20, 56, "> whoami", 12, c.accent),
       text(20, 90, "Ved Prakash", 26, c.strong, 'font-weight="600"'),
-      text(20, 114, "Senior Software Engineer, Web & Mobile", 14, c.text),
+      text(20, 114, "React Native & React Developer", 14, c.text),
       // The line is typed: a cover in the colour of the sheet moves away, a letter at a time.
       text(20, 142, said, 12, c.mute),
       `<clipPath id="line"><rect x="20" y="128" width="${wide + 14}" height="22"/></clipPath><g clip-path="url(#line)"><g class="type">${box(20, 129, wide + 12, 20, c.back)}${box(21, 131, 7, 14, c.accent, 'class="blink"')}</g></g>`,
@@ -83,6 +89,10 @@ const pictures = {
       standing(c.bots.hero, 680, 84, 1.5),
     ].join("\n"));
   },
+  work: (c) => sheet(c, 840, 130, "where I have worked", WORK.map(([when, role, place, made], n) => {
+    const y = 51 + n * 46;
+    return text(20, y, when, 12, c.mute) + text(184, y, role, 14, c.strong) + text(184 + wideOf(role, 14) + 14, y, place, 12, c.mute) + text(184, y + 18, made, 12, c.text);
+  }).join("")),
   stack: (c) => sheet(c, 840, 138, "what I work with", STACK.map(([left, top, name, ...those]) => {
     let x = left + 72;
     return text(left, top + 15.5, name, 12, c.mute) + those.map((one) => {
