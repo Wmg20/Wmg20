@@ -8,12 +8,13 @@ const USER = "Wmg20";
 const ASSETS = new URL("../assets/", import.meta.url);
 const ART = JSON.parse(readFileSync(new URL("art.json", import.meta.url), "utf8"));
 
+// Where each group stands, its name, and what is in it.
 const STACK = [
-  ["Mobile", "React Native", "Expo"],
-  ["Web", "React", "Next.js", "Tailwind CSS", "Material UI"],
-  ["Server", "Node.js", "NestJS", "Convex"],
-  ["Language", "TypeScript", "JavaScript"],
-  ["Tools", "Claude Code plugins", "Turborepo", "GitHub Actions"],
+  [20, 42, "Mobile", "React Native", "Expo"],
+  [500, 42, "Server", "Node.js", "NestJS", "Convex"],
+  [20, 72, "Web", "React", "Next.js", "Tailwind CSS", "Material UI"],
+  [500, 72, "Language", "TypeScript", "JavaScript"],
+  [20, 102, "Tools", "Claude Code plugins", "Turborepo", "GitHub Actions"],
 ];
 const PROJECTS = {
   "groot-kit": ["Groot Kit", "A design system, a UI kit and a guide", "for building Claude Code plugins", "TypeScript"],
@@ -51,76 +52,71 @@ ${body}</svg>\n`;
 const pictures = {
   hero: (c) => {
     const said = "Mobile and web apps, and tools for developers";
-    const wide = wideOf(said, 15);
-    return sheet(c, 840, 230, "~/ved-prakash", [
-      text(36, 78, "> whoami", 15, c.accent),
-      text(36, 126, "Ved Prakash", 40, c.strong, 'font-weight="700"'),
-      text(36, 158, "Senior Software Engineer, Web & Mobile", 17, c.text),
+    const wide = wideOf(said, 13);
+    return sheet(c, 840, 144, "", [
+      text(28, 52, "Ved Prakash", 28, c.strong, 'font-weight="700"'),
+      text(28, 80, "Senior Software Engineer, Web & Mobile", 14, c.text),
       // The line is typed: a cover in the colour of the sheet moves away, a letter at a time.
-      text(36, 196, said, 15, c.mute),
-      `<clipPath id="line"><rect x="36" y="176" width="${wide + 16}" height="32"/></clipPath><g clip-path="url(#line)"><g class="type">${box(36, 180, wide + 14, 24, c.back)}${box(37, 183, 9, 17, c.accent, 'class="blink"')}</g></g>`,
+      text(28, 110, said, 13, c.mute),
+      `<clipPath id="line"><rect x="28" y="94" width="${wide + 14}" height="26"/></clipPath><g clip-path="url(#line)"><g class="type">${box(28, 96, wide + 12, 22, c.back)}${box(29, 99, 8, 14, c.accent, 'class="blink"')}</g></g>`,
       moves(`.type{animation:type 3s steps(${said.length}) 1s both}@keyframes type{from{transform:translateX(0)}to{transform:translateX(${wide + 2}px)}}.blink{animation:blink 1.1s step-end infinite}@keyframes blink{50%{opacity:0}}`),
       `<style>.type{transform:translateX(${wide + 2}px)}</style>`,
-      box(590, 196, 214, 2, c.line),
-      standing(c.bots.hero, 634, 96, 2.5),
+      box(650, 118, 160, 1, c.line),
+      standing(c.bots.hero, 682, 54, 1.6),
     ].join("\n"));
   },
-  stack: (c) => sheet(c, 840, 242, "what I work with", STACK.map(([name, ...those], row) => {
-    const y = 48 + row * 37;
-    let x = 130;
-    return text(24, y + 18, name, 13, c.mute) + those.map((one) => {
-      const wide = Math.round(wideOf(one, 13) + 24);
-      const drawn = box(x + 0.5, y + 0.5, wide, 27, c.band, `stroke="${c.line}"`) + box(x, y, 3, 28, c.orange) + text(x + 14, y + 18.5, one, 13, c.strong);
-      x += wide + 10;
+  stack: (c) => sheet(c, 840, 138, "stack", STACK.map(([left, top, name, ...those]) => {
+    let x = left + 72;
+    return text(left, top + 15.5, name, 12, c.mute) + those.map((one) => {
+      const wide = Math.round(wideOf(one, 12) + 18);
+      const drawn = box(x + 0.5, top + 0.5, wide, 22, c.band, `stroke="${c.line}"`) + box(x, top, 2, 23, c.orange) + text(x + 10, top + 15.5, one, 12, c.strong);
+      x += wide + 7;
       return drawn;
     }).join("");
-  }).join("") + standing(c.bots.stack, 716, 178, 1.2)),
+  }).join("") + standing(c.bots.stack, 778, 103, 0.6)),
   activity: (c) => {
     const LEVELS = { NONE: 0, FIRST_QUARTILE: 0.35, SECOND_QUARTILE: 0.55, THIRD_QUARTILE: 0.8, FOURTH_QUARTILE: 1 };
-    const [left, top, step] = [48, 128, 14.2];
+    const [left, top, step] = [20, 106, 15.15];
     let month = "";
     let free = 0;
     const marks = calendar.weeks.map(({ contributionDays: days }, week) => {
       const x = left + week * step;
-      const now = new Date(`${days[0].date}T00:00:00Z`).toLocaleString("en", { month: "short", timeZone: "UTC" });
+      const monthOf = (date) => new Date(`${date}T00:00:00Z`).toLocaleString("en", { month: "short", timeZone: "UTC" });
+      const now = monthOf(days[0].date);
       // The first month is often only a few days long: then the next one has the room.
-      const next = new Date(`${calendar.weeks[week + 2]?.contributionDays[0].date ?? days[0].date}T00:00:00Z`).toLocaleString("en", { month: "short", timeZone: "UTC" });
-      const label = now !== month && (week > 0 || next === now) && week >= free && week < calendar.weeks.length - 1 ? ((free = week + 3), text(x, top + 7 * step + 16, now, 11, c.mute)) : "";
+      const next = monthOf(calendar.weeks[week + 2]?.contributionDays[0].date ?? days[0].date);
+      const label = now !== month && (week > 0 || next === now) && week >= free && week < calendar.weeks.length - 1 ? ((free = week + 3), text(x, top + 7 * 12 + 13, now, 10, c.mute)) : "";
       month = now;
       return label + days.map((day) => {
-        const y = top + day.weekday * step;
-        return box(x.toFixed(1), y.toFixed(1), 11, 11, c.band) + (LEVELS[day.contributionLevel] ? box(x.toFixed(1), y.toFixed(1), 11, 11, c.orange, `opacity="${LEVELS[day.contributionLevel]}"`) : "");
+        const y = top + day.weekday * 12;
+        const at = [x.toFixed(1), y, 12, 9];
+        return box(...at, c.band) + (LEVELS[day.contributionLevel] ? box(...at, c.orange, `opacity="${LEVELS[day.contributionLevel]}"`) : "");
       }).join("");
     }).join("");
-    const far = Math.round(calendar.weeks.length * step - 64 * 0.9 - 3);
-    return sheet(c, 840, 262, "the last twelve months", [
-      text(24, 62, `${calendar.totalContributions} contributions`, 18, c.strong, 'font-weight="700"'),
+    const length = Math.round(calendar.weeks.length * step - 3);
+    let x = left;
+    const facts = [[calendar.totalContributions, "contributions in a year"], [repos.length, "public projects"], ...languages.slice(0, 2).map(([name, share]) => [`${Math.max(1, Math.round(share))}%`, name])].map(([number, said]) => {
+      const drawn = text(x, 56, number, 16, c.orange, 'font-weight="700"') + text(x + wideOf(String(number), 16) + 7, 56, said, 12, c.text);
+      x += wideOf(String(number), 16) + 7 + wideOf(said, 12) + 30;
+      return drawn;
+    }).join("");
+    return sheet(c, 840, 214, "activity", [
+      facts,
       marks,
-      box(left, top - 7, Math.round(calendar.weeks.length * step - 3), 2, c.line),
+      box(left, top - 5, length, 1, c.line),
       // The bot walks along the year and back.
-      `<g class="year">${standing(c.bots.walk, left, top - 7 - 40 * 0.9, 0.9)}</g>`,
-      moves(`.year{animation:year 26s linear infinite alternate}@keyframes year{0%,4%{transform:translateX(0)}96%,100%{transform:translateX(${far}px)}}`),
+      `<g class="year">${standing(c.bots.walk, left, top - 5 - 40 * 0.6, 0.6)}</g>`,
+      moves(`.year{animation:year 26s linear infinite alternate}@keyframes year{0%,4%{transform:translateX(0)}96%,100%{transform:translateX(${Math.round(length - 64 * 0.6)}px)}}`),
     ].join("\n"));
   },
-  numbers: (c) => {
-    const tiles = [[repos.length, "public projects"], [calendar.totalContributions, "contributions in a year"], [user.createdAt.slice(0, 4), "on GitHub since"]];
-    return sheet(c, 840, 206, "in numbers", tiles.map(([number, said], n) => {
-      const y = 76 + n * 48;
-      return text(24, y, number, 28, c.orange, 'font-weight="700"') + text(112, y - 3, said, 13, c.text);
-    }).join("") + box(368, 48, 1, 138, c.line) + text(400, 62, "Languages in my public code", 13, c.mute) + languages.map(([name, share], n) => {
-      const y = 90 + n * 28;
-      const room = 232;
-      return text(400, y, name, 13, c.strong) + box(510, y - 10, room, 10, c.band) + box(510, y - 10, Math.max(3, (room * share) / 100).toFixed(1), 10, c.orange) + text(816, y, share < 1 ? "under 1%" : `${Math.round(share)}%`, 13, c.text, 'text-anchor="end"');
-    }).join(""));
-  },
-  ...Object.fromEntries(Object.entries(PROJECTS).map(([key, [name, first, second, made]]) => [`project-${key}`, (c) => sheet(c, 412, 150, "", [
-    text(20, 38, name, 18, c.strong, 'font-weight="700"'),
-    text(20, 66, first, 13, c.text),
-    text(20, 86, second, 13, c.text),
-    box(20, 116, 9, 9, c.orange),
-    text(38, 125, made, 12, c.mute),
-    box(300, 133, 96, 1, c.line),
-    standing(c.bots[key], 318, 101, 0.8),
+  ...Object.fromEntries(Object.entries(PROJECTS).map(([key, [name, first, second, made]]) => [`project-${key}`, (c) => sheet(c, 412, 106, "", [
+    text(16, 28, name, 14, c.strong, 'font-weight="700"'),
+    text(16, 48, first, 12, c.text),
+    text(16, 64, second, 12, c.text),
+    box(16, 82, 7, 7, c.orange),
+    text(30, 89.5, made, 11, c.mute),
+    box(318, 92, 80, 1, c.line),
+    standing(c.bots[key], 334, 68, 0.6),
   ].join("\n"))])),
 };
 
