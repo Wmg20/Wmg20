@@ -10,11 +10,11 @@ const ART = JSON.parse(readFileSync(new URL("art.json", import.meta.url), "utf8"
 
 // Where each group stands, its name, and what is in it.
 const STACK = [
-  [20, 46, "Mobile", "React Native", "Expo"],
-  [500, 46, "Server", "Node.js", "NestJS", "Convex"],
-  [20, 78, "Web", "React", "Next.js", "Tailwind CSS", "Material UI"],
-  [500, 78, "Language", "TypeScript", "JavaScript"],
-  [20, 110, "Tools", "Claude Code plugins", "Turborepo", "GitHub Actions"],
+  [20, 40, "Mobile", "React Native", "Expo"],
+  [500, 40, "Server", "Node.js", "NestJS", "Convex"],
+  [20, 70, "Web", "React", "Next.js", "Tailwind CSS", "Material UI"],
+  [500, 70, "Language", "TypeScript", "JavaScript"],
+  [20, 100, "Tools", "Claude Code plugins", "Turborepo", "GitHub Actions"],
 ];
 const PROJECTS = {
   "groot-kit": ["Groot Kit", "A design system, a UI kit and a guide", "for building Claude Code plugins", "TypeScript"],
@@ -22,11 +22,6 @@ const PROJECTS = {
   "Notion-Clone": ["Notion Clone", "A note taking app with an editor,", "pages inside pages and file upload", "Next.js, Convex"],
   "weekday-assignment": ["Job Search", "Job cards with filters, loaded as", "you scroll down the page", "Next.js, Material UI"],
 };
-
-const ABOUT = [
-  "I build mobile and web apps, mostly with React Native, Next.js",
-  "and TypeScript. I also like to make tools for other developers.",
-];
 
 // Numbers
 const ask = (...args) => JSON.parse(execFileSync("gh", ["api", ...args], { encoding: "utf8" }));
@@ -42,7 +37,7 @@ const all = Object.values(sizes).reduce((sum, one) => sum + one, 0) || 1;
 const languages = Object.entries(sizes).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([name, size]) => [name, (size / all) * 100]);
 
 // Drawing
-// The rules of the kit: orange is only for the bot, one thing is bold, three sizes of text, flat and square, and whole pixels.
+// Three sizes of text, flat and square, and whole pixels, as in the kit. Orange is for the bot, the prompt and what is counted.
 const FONT = "'JetBrains Mono',ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace";
 const safe = (said) => String(said).replace(/[&<>"]/g, (one) => `&#${one.charCodeAt(0)};`);
 const text = (x, y, said, size, fill, more = "") => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" ${more}>${safe(said)}</text>`;
@@ -63,40 +58,52 @@ const own = (body) => {
   return renamed;
 };
 const standing = (body, x, y, scale) => `<g transform="translate(${x} ${y}) scale(${scale})" shape-rendering="crispEdges">${own(body)}</g>`;
-// Where a bot lives: a band with a floor, as in the strip of the kit. The bots stand on the floor.
-const room = (c, x, y, wide, tall, ...those) => {
-  const floor = y + tall - 16;
-  return box(x, y, wide, tall, c.band) + box(x, floor, wide, 16, c.line) + box(x, y, 1, tall, c.line) + those.map(([body, at, scale]) => standing(body, x + at, floor + 4 - 40 * scale, scale)).join("");
-};
-// A box as the kit has it: a thin edge, a bar with its name, and a thicker foot. The room below it is a part of the picture, so
-// that the page has the same space between all boxes and nothing outside of them.
+// A box with a thin edge, and a bar with its name, as a window has. The room below it is a part of the picture, so that the page has
+// the same space between all boxes and nothing outside of them.
 const GAP = 10;
 const sheet = (c, wide, tall, title, body, { page = wide, x = 0 } = {}) => `<svg xmlns="http://www.w3.org/2000/svg" width="${page}" height="${tall + GAP}" viewBox="0 0 ${page} ${tall + GAP}" font-family="${FONT}">
 <g transform="translate(${x} 0)">${box(0.5, 0.5, wide - 1, tall - 1, c.back, `stroke="${c.line}"`)}
-${title ? `${box(1, 1, wide - 2, 28, c.band)}${box(1, 29, wide - 2, 1, c.line)}${title}` : ""}
-${body}
-${box(0, tall - 3, wide, 3, c.line)}</g></svg>\n`;
-const named = (c, said) => text(16, 19.5, said, 12, c.mute);
+${title ? `${box(1, 1, wide - 2, 26, c.band)}${box(1, 27, wide - 2, 1, c.line)}${text(20, 18.5, title, 12, c.mute)}${[0, 1, 2].map((n) => box(wide - 27.5 - n * 14, 10.5, 7, 7, "none", `stroke="${c.ring}"`)).join("")}` : ""}
+${body}</g></svg>\n`;
 
 const pictures = {
-  hero: (c) => sheet(c, 840, 172, named(c, "Hello"), [
-    text(24, 72, "Ved Prakash", 28, c.strong, 'font-weight="600"'),
-    text(24, 98, "Senior Software Engineer, Web & Mobile", 14, c.text),
-    ...ABOUT.map((line, n) => text(24, 126 + n * 18, line, 12, c.mute)),
-    room(c, 600, 30, 239, 139, [c.bots.hero, 72, 1.5]),
-  ].join("\n")),
-  stack: (c) => sheet(c, 840, 152, named(c, "Stack"), STACK.map(([left, top, name, ...those]) => {
-    let x = left + 76;
+  hero: (c) => {
+    const said = "Mobile and web apps, and tools for developers";
+    const wide = wideOf(said, 12);
+    return sheet(c, 840, 168, "~/ved-prakash", [
+      text(20, 56, "> whoami", 12, c.accent),
+      text(20, 90, "Ved Prakash", 26, c.strong, 'font-weight="600"'),
+      text(20, 114, "Senior Software Engineer, Web & Mobile", 14, c.text),
+      // The line is typed: a cover in the colour of the sheet moves away, a letter at a time.
+      text(20, 142, said, 12, c.mute),
+      `<clipPath id="line"><rect x="20" y="128" width="${wide + 14}" height="22"/></clipPath><g clip-path="url(#line)"><g class="type">${box(20, 129, wide + 12, 20, c.back)}${box(21, 131, 7, 14, c.accent, 'class="blink"')}</g></g>`,
+      moves(`.type{animation:type 3s steps(${said.length}) 1s both}@keyframes type{from{transform:translateX(0)}to{transform:translateX(${wide + 2}px)}}.blink{animation:blink 1.1s step-end infinite}@keyframes blink{50%{opacity:0}}`),
+      `<style>.type{transform:translateX(${wide + 2}px)}</style>`,
+      box(650, 144, 170, 1, c.line),
+      standing(c.bots.hero, 680, 84, 1.5),
+    ].join("\n"));
+  },
+  stack: (c) => sheet(c, 840, 138, "what I work with", STACK.map(([left, top, name, ...those]) => {
+    let x = left + 72;
     return text(left, top + 15.5, name, 12, c.mute) + those.map((one) => {
-      const wide = Math.round(wideOf(one, 12) + 18);
-      const drawn = box(x, top, wide, 23, c.band) + text(x + 9, top + 15.5, one, 12, c.strong);
-      x += wide + 7;
+      const wide = Math.round(wideOf(one, 12) + 20);
+      const drawn = box(x + 0.5, top + 0.5, wide, 22, c.band, `stroke="${c.line}"`) + box(x, top, 2, 23, c.orange) + text(x + 11, top + 15.5, one, 12, c.strong);
+      x += wide + 8;
       return drawn;
     }).join("");
-  }).join("")),
+  }).join("") + box(728, 124, 92, 1, c.line) + standing(c.bots.stack, 754, 104, 0.5)),
+  numbers: (c) => {
+    const tiles = [[calendar.totalContributions, "contributions in a year"], [repos.length, "public projects"], [user.createdAt.slice(0, 4), "on GitHub since"]];
+    return sheet(c, 840, 118, "in numbers", tiles.map(([number, said], n) => text(20, 51 + n * 25, number, 14, c.orange) + text(72, 51 + n * 25, said, 12, c.text)).join("")
+      + box(296, 40, 1, 66, c.line) + text(324, 51, "Languages in my public code", 12, c.mute)
+      + languages.slice(0, 2).map(([name, share], n) => {
+        const y = 76 + n * 25;
+        return text(324, y, name, 12, c.strong) + box(416, y - 9, 344, 9, c.band) + box(416, y - 9, ((344 * share) / 100).toFixed(1), 9, c.orange) + text(820, y, `${Math.max(1, Math.round(share))}%`, 12, c.text, 'text-anchor="end"');
+      }).join(""));
+  },
   activity: (c) => {
     const LEVELS = { NONE: 0, FIRST_QUARTILE: 0.35, SECOND_QUARTILE: 0.55, THIRD_QUARTILE: 0.8, FOURTH_QUARTILE: 1 };
-    const [left, top, step] = [20, 118, 15.15];
+    const [left, top, step] = [20, 82, 15.15];
     let month = "";
     let free = 0;
     const marks = calendar.weeks.map(({ contributionDays: days }, week) => {
@@ -110,20 +117,13 @@ const pictures = {
       return label + days.map((day) => {
         const y = top + day.weekday * 12;
         const at = [x.toFixed(1), y, 12, 9];
-        return box(...at, c.band) + (LEVELS[day.contributionLevel] ? box(...at, c.go, `opacity="${LEVELS[day.contributionLevel]}"`) : "");
+        return box(...at, c.band) + (LEVELS[day.contributionLevel] ? box(...at, c.orange, `opacity="${LEVELS[day.contributionLevel]}"`) : "");
       }).join("");
     }).join("");
     const length = Math.round(calendar.weeks.length * step - 3);
-    let x = left;
-    const facts = [[calendar.totalContributions, "contributions in a year"], [repos.length, "public projects"], ...languages.slice(0, 2).map(([name, share]) => [`${Math.max(1, Math.round(share))}%`, name])].map(([number, said]) => {
-      const drawn = text(x, 56, number, 14, c.strong) + text(x + wideOf(String(number), 14) + 7, 56, said, 12, c.text);
-      x += wideOf(String(number), 14) + 7 + wideOf(said, 12) + 30;
-      return drawn;
-    }).join("");
     // What the shades mean, in words.
-    const shades = text(672, 56, "fewer", 12, c.mute) + [0, 0.35, 0.55, 0.8, 1].map((level, n) => box(716 + n * 14, 47, 12, 9, c.band) + (level ? box(716 + n * 14, 47, 12, 9, c.go, `opacity="${level}"`) : "")).join("") + text(791, 56, "more", 12, c.mute);
-    return sheet(c, 840, 236, named(c, "Activity"), [
-      facts,
+    const shades = text(672, 51, "fewer", 12, c.mute) + [0, 0.35, 0.55, 0.8, 1].map((level, n) => box(716 + n * 14, 42, 12, 9, c.band) + (level ? box(716 + n * 14, 42, 12, 9, c.orange, `opacity="${level}"`) : "")).join("") + text(791, 51, "more", 12, c.mute);
+    return sheet(c, 840, 196, "the last twelve months", [
       shades,
       marks,
       box(left, top - 5, length, 1, c.line),
@@ -134,11 +134,14 @@ const pictures = {
   },
   // Two cards fill the width of the page.
   ...Object.fromEntries(Object.entries(PROJECTS).map(([key, [name, first, second, made]], n) => [`project-${key}`, (c) =>
-    sheet(c, 415, 126, text(16, 20, name, 14, c.strong), [
-      text(16, 54, first, 12, c.text),
-      text(16, 72, second, 12, c.text),
-      text(16, 104, made, 12, c.mute),
-      room(c, 304, 30, 110, 93, [c.bots[key], 31, 0.75]),
+    sheet(c, 415, 104, "", [
+      text(20, 30, name, 14, c.strong),
+      text(20, 51, first, 12, c.text),
+      text(20, 67, second, 12, c.text),
+      box(20, 81, 7, 7, c.orange),
+      text(35, 88.5, made, 12, c.mute),
+      box(307, 90, 88, 1, c.line),
+      standing(c.bots[key], 330, 60, 0.75),
     ].join("\n"), { page: 420, x: (n % 2) * 5 })])),
 };
 
