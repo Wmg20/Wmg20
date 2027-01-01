@@ -137,9 +137,10 @@ const pictures = {
       shades,
       marks,
       box(left, top - 5, length, 1, c.line),
-      // The bot walks along the year and back.
-      `<g class="year">${standing(c.bots.walk, left, top - 5 - 40 * 0.75, 0.75)}</g>`,
-      moves(`.year{animation:year 60s linear infinite alternate}@keyframes year{0%,4%{transform:translateX(0)}96%,100%{transform:translateX(${Math.round(length - 64 * 0.75)}px)}}`),
+      // The bot peeks over the line with its eyes, pops up for a look, and goes down again. What is under the line is cut off.
+      `<clipPath id="over"><rect x="${left}" y="0" width="80" height="${top - 5}"/></clipPath><g clip-path="url(#over)"><g class="peek">${standing(c.bots.peek, left, top - 5 - 40 * 0.75, 0.75)}</g></g>`,
+      `<style>.peek{transform:translateY(18px)}</style>`,
+      moves(`.peek{animation:peek 7s ease-in-out infinite}@keyframes peek{0%,38%{transform:translateY(18px)}42%{transform:translateY(20px)}47%{transform:translateY(-3px)}50%,84%{transform:translateY(0)}90%,100%{transform:translateY(18px)}}`),
     ].join("\n"));
   },
   // Two cards fill the width of the page.
