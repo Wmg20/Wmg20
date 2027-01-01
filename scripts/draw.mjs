@@ -91,7 +91,7 @@ const pictures = {
       x += wide + 8;
       return drawn;
     }).join("");
-  }).join("") + box(728, 124, 92, 1, c.line) + standing(c.bots.stack, 754, 104, 0.5)),
+  }).join("")),
   numbers: (c) => {
     const tiles = [[calendar.totalContributions, "contributions in a year"], [repos.length, "public projects"], [user.createdAt.slice(0, 4), "on GitHub since"]];
     return sheet(c, 840, 118, "in numbers", tiles.map(([number, said], n) => text(20, 51 + n * 25, number, 14, c.orange) + text(72, 51 + n * 25, said, 12, c.text)).join("")
